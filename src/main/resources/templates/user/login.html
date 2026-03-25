@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác thực - Tàng Thư Các Bearbook</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            /* Bảng màu Premium chuẩn Bearbook */
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --gold-dark: #AA8C2C;
+            --midnight: #0B132B;
+            --emerald: #153224;      /* Xanh lục bảo chủ đạo */
+            --emerald-dark: #0A1A12; /* Xanh lục bảo đậm */
+            --paper: #FDFBF7;        /* Nền giấy trắng ấm */
+            --text-main: #1A1A1A;
+            --input-bg: #F5F3ED;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--paper);
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            width: 1000px;
+            min-height: 600px;
+            border: 1px solid var(--gold-light);
+        }
+
+        .form-container {
+            position: absolute; top: 0; height: 100%; width: 50%;
+            transition: 0.8s cubic-bezier(.68,-0.55,.27,1.55);
+        }
+
+        .sign-in-container { left: 0; z-index: 2; }
+        .sign-up-container { left: 0; opacity: 0; z-index: 1; }
+
+        form {
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; padding: 0 60px; height: 100%; text-align: center;
+            background: #ffffff;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800; font-size: 40px;
+            color: var(--midnight); margin-bottom: 8px;
+        }
+
+        .sub-text {
+            font-size: 14px; color: #7A7A7A; margin-bottom: 30px;
+            font-weight: 400; line-height: 1.6;
+        }
+
+        input {
+            width: 100%; padding: 15px 20px; margin: 8px 0;
+            background: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 10px; font-size: 14px; transition: 0.3s;
+            outline: none; color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        input:focus {
+            background: #ffffff; border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15);
+        }
+
+        button.btn-primary-auth {
+            border-radius: 50px; border: none;
+            background: var(--emerald); color: var(--gold-light);
+            font-size: 13px; font-weight: 700; padding: 16px 50px;
+            width: 100%; margin-top: 20px; cursor: pointer;
+            transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        button.btn-primary-auth:hover {
+            background: var(--midnight);
+            color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(11, 19, 43, 0.2);
+        }
+
+        .ghost {
+            background: transparent; border: 1px solid var(--gold);
+            color: var(--gold); width: auto; padding: 14px 45px;
+            font-weight: 700; cursor: pointer; border-radius: 50px;
+            transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .ghost:hover {
+            background: var(--gold); color: var(--midnight);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Nút Google Login */
+        .divider-text { margin: 25px 0 15px; width: 100%; display: flex; align-items: center; text-align: center; color: #7A7A7A; font-size: 12px; }
+        .divider-text span.line { flex: 1; border-bottom: 1px solid #EBE6E0; }
+        .divider-text span.text { padding: 0 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .btn-google {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; padding: 14px; border-radius: 50px; border: 1px solid #EBE6E0;
+            background: #fff; color: var(--text-main); font-weight: 700; font-size: 13px;
+            text-decoration: none; transition: all 0.3s ease;
+        }
+
+        .btn-google:hover {
+            background: var(--paper); border-color: var(--gold);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.1); transform: translateY(-2px);
+            color: var(--gold-dark);
+        }
+
+        .overlay-container {
+            position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
+            overflow: hidden; transition: transform 0.8s cubic-bezier(.68,-0.55,.27,1.55);
+            z-index: 100;
+        }
+
+        .overlay {
+            background: linear-gradient(135deg, rgba(21, 50, 36, 0.92), rgba(10, 26, 18, 0.95)),
+                        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1200&auto=format&fit=crop') center/cover;
+            color: #fff; position: relative; left: -100%;
+            height: 100%; width: 200%; transition: transform 0.8s cubic-bezier(.68,-0.55,.27,1.55);
+        }
+
+        .overlay-panel {
+            position: absolute; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 0 60px;
+            text-align: center; height: 100%; width: 50%;
+        }
+
+        .overlay-right { right: 0; }
+        .overlay-left { transform: translateX(-20%); }
+
+        .overlay-panel h1 { color: #fff; font-size: 42px; font-style: italic; }
+        .overlay-panel p { font-size: 15px; color: rgba(255,255,255,0.8); margin-bottom: 35px; line-height: 1.6; }
+
+        .brand-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 12px; color: var(--gold); letter-spacing: 3px;
+            text-transform: uppercase; margin-bottom: 10px; font-weight: 700;
+        }
+
+        .container.right-panel-active .sign-in-container { transform: translateX(100%); }
+        .container.right-panel-active .sign-up-container { transform: translateX(100%); opacity: 1; z-index: 5; }
+        .container.right-panel-active .overlay-container { transform: translateX(-100%); }
+        .container.right-panel-active .overlay { transform: translateX(50%); }
+        .container.right-panel-active .overlay-left { transform: translateX(0); }
+
+        .alert-box {
+            width: 100%; padding: 12px; border-radius: 10px;
+            font-size: 13px; font-weight: 600; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 8px; justify-content: center;
+        }
+        .alert-error { background: #FEF2F2; color: #EF4444; border: 1px solid rgba(239,68,68,0.2); }
+        .alert-success { background: #F0FDF4; color: #16A34A; border: 1px solid rgba(22,163,74,0.2); }
+
+        @media (max-width: 991px) {
+            .container { width: 90%; min-height: 550px; }
+            form, .overlay-panel { padding: 0 30px; }
+            h1 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="container" th:classappend="${registerMode == true} ? 'right-panel-active' : ''">
+
+    <div class="form-container sign-up-container">
+        <form th:action="@{/register}" th:object="${user}" method="post" autocomplete="off">
+            <h1>Tạo Thẻ Thư Viện</h1>
+            <p class="sub-text">Gia nhập không gian tri thức Bearbook</p>
+
+            <input type="text" th:field="*{name}" placeholder="Họ và Tên" required />
+            <input type="text" th:field="*{username}" placeholder="Tên đăng nhập" required autocomplete="off"/>
+            <input type="email" th:field="*{email}" placeholder="Địa chỉ Email" required />
+            <input type="password" th:field="*{password}" placeholder="Mật khẩu" required autocomplete="new-password"/>
+
+            <button type="submit" class="btn-primary-auth">Đăng Ký Thành Viên</button>
+        </form>
+    </div>
+
+    <div class="form-container sign-in-container">
+        <form th:action="@{/login}" method="post" autocomplete="off">
+
+            <h1>Cửa Tàng Thư</h1>
+            <p class="sub-text">Đăng nhập để xem bộ sưu tập của bạn</p>
+
+            <div th:if="${param.error}" class="alert-box alert-error">
+                <i class="bi bi-exclamation-circle-fill"></i> Sai tên đăng nhập hoặc mật khẩu!
+            </div>
+            <div th:if="${param.logout}" class="alert-box alert-success">
+                <i class="bi bi-check-circle-fill"></i> Bạn đã rời khỏi thư viện thành công!
+            </div>
+            <div th:if="${param.success}" class="alert-box alert-success">
+                <i class="bi bi-stars"></i> Đăng ký thành công, hãy đăng nhập!
+            </div>
+
+            <input type="text" name="username" placeholder="Tên đăng nhập" autocomplete="off" required>
+            <input type="password" name="password" placeholder="Mật khẩu" autocomplete="new-password" required>
+
+            <button type="submit" class="btn-primary-auth">Bước Vào</button>
+
+            <div class="divider-text">
+                <span class="line"></span>
+                <span class="text">Hoặc</span>
+                <span class="line"></span>
+            </div>
+
+            <a href="/oauth2/authorization/google" class="btn-google">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" style="width: 20px; height: 20px;">
+                Đăng nhập bằng Google
+            </a>
+
+        </form>
+    </div>
+
+    <div class="overlay-container">
+        <div class="overlay">
+
+            <div class="overlay-panel overlay-left">
+                <span class="brand-text">Tàng Thư Các</span>
+                <h1>Đã Có Tài Khoản?</h1>
+                <p>Nếu bạn đã sở hữu thẻ thư viện, hãy đăng nhập để tiếp tục hành trình khám phá.</p>
+                <button type="button" class="ghost" id="signIn">Đăng nhập ngay</button>
+            </div>
+
+            <div class="overlay-panel overlay-right">
+                <span class="brand-text">Bearbook</span>
+                <h1>Khách Bộ Hành?</h1>
+                <p>Tạo thẻ thành viên ngay hôm nay để lưu giữ những ấn phẩm tinh hoa nhất.</p>
+                <button type="button" class="ghost" id="signUp">Tạo thẻ thành viên</button>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const signUpButton = document.getElementById('signUp');
+    const signInButton = document.getElementById('signIn');
+    const container = document.getElementById('container');
+
+    signUpButton.addEventListener('click', () => container.classList.add("right-panel-active"));
+    signInButton.addEventListener('click', () => container.classList.remove("right-panel-active"));
+</script>
+
+</body>
+</html>

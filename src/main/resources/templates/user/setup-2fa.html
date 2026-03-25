@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cài đặt 2FA - Bearbook</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #FDFBF7; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Plus Jakarta Sans', sans-serif;}
+        .setup-card { background: #fff; padding: 40px; border-radius: 20px; border: 1px solid #EBE6E0; box-shadow: 0 10px 40px rgba(0,0,0,0.08); text-align: center; max-width: 450px; }
+    </style>
+</head>
+<body>
+<div class="setup-card">
+    <h3 style="font-family: 'Playfair Display', serif; color: #0A1A12; font-weight: 800;">Quét Mã QR</h3>
+    <p class="text-muted" style="font-size: 14px;">Mở ứng dụng <b>Google Authenticator</b> trên điện thoại và quét mã bên dưới để liên kết.</p>
+
+    <img th:src="${qrCodeImageUrl}" alt="QR Code" style="border: 2px solid #D4AF37; padding: 10px; border-radius: 16px; margin: 20px 0; background: #fff;">
+
+    <p style="font-size: 13px; color: #777;">Hoặc nhập mã thủ công: <br><b style="color: #D4AF37; font-size: 18px; letter-spacing: 2px;" th:text="${secretKey}"></b></p>
+
+    <form action="/settings/2fa/confirm" method="post" class="mt-4">
+        <input type="number" name="code" class="form-control text-center mb-3" placeholder="Nhập mã 6 số từ ứng dụng..." required style="letter-spacing: 5px; font-size: 20px; font-weight: bold; border: 2px solid #EBE6E0; padding: 15px; border-radius: 12px;">
+        <p th:if="${error}" class="text-danger fw-bold" style="font-size: 13px;" th:text="${error}"></p>
+        <button type="submit" class="btn w-100 fw-bold" style="background: #153224; color: #D4AF37; padding: 15px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;">XÁC NHẬN BẬT 2FA</button>
+    </form>
+    <a href="/settings" class="d-block mt-4 text-muted" style="font-size: 13px;">Hủy bỏ</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xuất Bản Tác Phẩm - Bearbook Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --gold: #D4AF37; --gold-light: #F3E5AB; --gold-dark: #AA8C2C;
+            --emerald: #153224; --emerald-dark: #0A1A12;
+            --paper: #FDFBF7; --ink: #1A1A1A; --text-muted: #7A7A7A; --border-light: #EBE6E0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--paper); color: var(--ink);
+            margin: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+            display: flex; min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6, .serif { font-family: 'Playfair Display', serif; }
+
+        /* CỘT TRÁI - BRANDING QUYỀN LỰC */
+        .split-left {
+            position: fixed; top: 0; left: 0; bottom: 0; width: 40%;
+            background: linear-gradient(135deg, rgba(21, 50, 36, 0.9), rgba(10, 26, 18, 0.98)),
+                        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1200&auto=format&fit=crop') center/cover;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 60px; color: white; z-index: 10;
+            border-right: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .brand-logo { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: #fff; text-decoration: none; letter-spacing: -0.5px; }
+        .brand-logo span { color: var(--gold); font-style: italic; }
+
+        .left-content h1 { font-size: 50px; font-weight: 800; line-height: 1.1; margin-bottom: 25px; text-shadow: 0 5px 15px rgba(0,0,0,0.5);}
+        .left-content p { font-size: 15px; color: rgba(255,255,255,0.7); line-height: 1.8; max-width: 90%; font-weight: 400;}
+
+        .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); text-decoration: none; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 12px; transition: 0.3s; margin-bottom: 40px; }
+        .back-link:hover { color: #fff; transform: translateX(-5px); }
+
+        /* CỘT PHẢI - FORM NHẬP LIỆU */
+        .split-right { margin-left: 40%; width: 60%; background: var(--paper); padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; }
+
+        .form-header { margin-bottom: 40px; }
+        .form-header h2 { font-size: 34px; color: var(--emerald-dark); font-weight: 900; margin-bottom: 8px; }
+        .form-header p { font-size: 14px; color: var(--text-muted); font-weight: 500;}
+
+        .form-group { margin-bottom: 25px; }
+        .label-custom { font-weight: 800; font-size: 11px; color: var(--text-muted); margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+        .input-custom { width: 100%; padding: 16px 20px; background: #fff; border: 1px solid var(--border-light); border-radius: 12px; color: var(--ink); transition: 0.3s; font-size: 15px; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+        .input-custom:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15); }
+
+        /* Vùng Upload Ảnh tinh tế */
+        .upload-section { display: flex; gap: 20px; align-items: stretch; }
+        .upload-placeholder { flex: 1; border: 2px dashed var(--gold-light); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; transition: 0.3s; background: #fff; text-align: center; padding: 30px 20px; min-height: 180px; }
+        .upload-placeholder:hover { background: rgba(212, 175, 55, 0.05); border-color: var(--gold);}
+        .upload-placeholder i { color: var(--gold); font-size: 35px; margin-bottom: 10px; transition: 0.3s;}
+        .upload-placeholder:hover i { transform: scale(1.1); color: var(--gold-dark);}
+        .upload-placeholder .title { font-weight: 800; color: var(--emerald-dark); font-size: 13px; text-transform: uppercase; letter-spacing: 1px;}
+        .upload-placeholder .desc { font-size: 11px; color: var(--text-muted); margin-top: 8px; font-weight: 500;}
+
+        #preview { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); object-fit: contain; display: none; z-index: 10; background: #fff; border-radius: 12px; }
+
+        .url-input-box { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .or-divider { font-size: 11px; font-weight: 800; color: var(--text-muted); margin: 15px 0; text-align: center; text-transform: uppercase; letter-spacing: 2px;}
+
+        /* Nút Submit Luxury */
+        .btn-gold { background: var(--emerald-dark); color: var(--gold); border: none; padding: 20px; font-size: 14px; border-radius: 50px; font-weight: 800; width: 100%; margin-top: 30px; cursor: pointer; transition: 0.4s; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 10px 25px rgba(10, 26, 18, 0.2);}
+        .btn-gold:hover { background: var(--gold); color: var(--emerald-dark); transform: translateY(-3px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.4); }
+
+        @media (max-width: 991px) {
+            body { flex-direction: column; }
+            .split-left { position: relative; width: 100%; height: 40vh; padding: 40px 20px; }
+            .split-right { margin-left: 0; width: 100%; padding: 40px 20px; min-height: 60vh; }
+            .upload-section { flex-direction: column; }
+            .left-content h1 { font-size: 36px; }
+            .back-link { margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="split-left">
+    <div>
+        <a href="/books" class="back-link"><i class="bi bi-arrow-left"></i> Trở về Kho Sách</a>
+    </div>
+    <div class="left-content">
+        <h1 class="serif">Khai Sinh<br><i style="color: var(--gold);">Một Tác Phẩm</i></h1>
+        <p>Thêm ấn phẩm mới vào Tàng Thư Các. Những chi tiết bạn nhập dưới đây sẽ quyết định cách độc giả khám phá và cảm nhận cuốn sách.</p>
+    </div>
+    <div>
+        <a href="/books" class="brand-logo">Bear<span>book</span> C.M.S</a>
+    </div>
+</div>
+
+<div class="split-right">
+    <div class="form-header">
+        <h2 class="serif">Thông Tin Ấn Phẩm</h2>
+        <p>Vui lòng điền đầy đủ các trường có đánh dấu (*)</p>
+    </div>
+
+    <form th:action="@{/books/add}" th:object="${book}" method="post" enctype="multipart/form-data">
+
+        <div class="form-group">
+            <label class="label-custom">Tiêu đề tác phẩm <span class="text-danger">*</span></label>
+            <input type="text" class="input-custom" th:field="*{title}" placeholder="Nhập tên sách..." required>
+        </div>
+
+        <div class="form-group">
+            <label class="label-custom">Tác giả / Dịch giả <span class="text-danger">*</span></label>
+            <input type="text" class="input-custom" th:field="*{author}" placeholder="Nhập tên tác giả..." required>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label class="label-custom">Giá niêm yết (VNĐ) <span class="text-danger">*</span></label>
+                <input type="number" class="input-custom" th:field="*{price}" placeholder="Ví dụ: 120000" required>
+            </div>
+            <div class="col-md-6 form-group">
+                <label class="label-custom">Phân loại danh mục <span class="text-danger">*</span></label>
+                <select class="input-custom" th:field="*{category}" required style="cursor: pointer;">
+                    <option value="Văn Học">Văn Học Nghệ Thuật</option>
+                    <option value="Kinh Tế - Kỹ Năng">Kinh Tế & Quản Trị</option>
+                    <option value="Tin Học - Ngoại Ngữ">Tin Học & Ngoại Ngữ</option>
+                    <option value="Truyện Tranh - Manga">Tiểu Thuyết Tranh</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group mt-2">
+            <label class="label-custom">Ảnh Bìa Tác Phẩm</label>
+            <div class="upload-section">
+                <div class="upload-placeholder" onclick="document.getElementById('fileInp').click()">
+                    <img id="preview" src="#" alt="Preview">
+                    <i class="bi bi-image"></i>
+                    <div class="title">Tải Ảnh Lên</div>
+                    <div class="desc">Định dạng: JPG, PNG (Tối đa 5MB)</div>
+                    <input type="file" name="imageFile" id="fileInp" hidden accept="image/*">
+                </div>
+
+                <div class="url-input-box">
+                    <div class="or-divider">- HOẶC DÙNG LINK -</div>
+                    <div class="input-group" style="box-shadow: 0 4px 15px rgba(0,0,0,0.02); border-radius: 12px; overflow: hidden;">
+                        <span class="input-group-text" style="background: #fff; border: 1px solid var(--border-light); border-right: none; color: var(--gold);">
+                            <i class="bi bi-link-45deg fs-5"></i>
+                        </span>
+                        <input type="text" class="input-custom border-start-0 ps-0" id="urlInp" th:field="*{imageUrl}" placeholder="Dán link URL ảnh bìa..." style="box-shadow: none; border-radius: 0;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-gold">XUẤT BẢN LÊN HỆ THỐNG <i class="bi bi-arrow-right ms-2"></i></button>
+
+    </form>
+</div>
+
+<script>
+    const fileInp = document.getElementById('fileInp');
+    const urlInp = document.getElementById('urlInp');
+    const preview = document.getElementById('preview');
+
+    fileInp.onchange = () => {
+        const [file] = fileInp.files;
+        if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+            urlInp.value = '';
+        }
+    }
+
+    urlInp.oninput = () => {
+        if (urlInp.value) {
+            preview.src = urlInp.value;
+            preview.style.display = 'block';
+            fileInp.value = '';
+        } else if (!fileInp.files.length) {
+            preview.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

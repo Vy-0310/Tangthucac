@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.title} + ' — Bearbook'">Chi Tiết Sách — Bearbook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #D4AF37; --gold-light: #F3E5AB; --gold-dark: #AA8C2C;
+            --emerald: #153224; --emerald-dark: #0A1A12;
+            --paper: #FDFBF7; --ink: #1A1A1A; --text-muted: #7A7A7A; --border-light: #EBE6E0;
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F4F2EC; background-image: url('https://www.transparenttextures.com/patterns/stardust.png'); color: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, h4, h5, h6, .serif { font-family: 'Playfair Display', serif; }
+
+        /* ĐỒNG BỘ: NAVBAR KÍNH MỜ */
+        nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 80px; background: rgba(10, 26, 18, 0.85); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(212, 175, 55, 0.15); transition: 0.3s; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: #fff; text-decoration: none; letter-spacing: -0.5px;}
+        .logo span { color: var(--gold); font-style: italic; }
+        .nav-actions { display: flex; align-items: center; gap: 20px; }
+        .back-link { font-size: 12px; font-weight: 700; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1.5px; text-decoration: none; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .back-link:hover { color: #fff; }
+
+        .cart-pill { display: flex; align-items: center; gap: 8px; padding: 10px 24px; border-radius: 50px; background: var(--gold); color: var(--emerald-dark); font-weight: 800; font-size: 13px; border: none; transition: 0.3s; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);}
+        .cart-pill:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4); background: #fff;}
+
+        /* HERO TỐI MÀU */
+        .hero-space { position: relative; height: 55vh; background: linear-gradient(to bottom, rgba(21, 50, 36, 0.85), rgba(10, 26, 18, 0.98)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1920&auto=format&fit=crop') center/cover; background-attachment: fixed; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 130px; }
+        .hero-text { text-align: center; position: relative; z-index: 2; color: #fff; }
+        .hero-text .cat-label { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 15px; display: block; }
+        .hero-text h1 { font-size: clamp(32px, 4vw, 55px); font-weight: 800; max-width: 900px; line-height: 1.2; text-shadow: 0 4px 15px rgba(0,0,0,0.5); margin: 0 auto; }
+
+        .main-container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 10; margin-top: -15vh; padding: 0 20px 100px; }
+
+        /* CARD SẢN PHẨM LUXURY */
+        .book-detail-card { background: var(--paper); border-radius: 24px; box-shadow: 0 30px 60px rgba(0,0,0,0.15); padding: 60px; position: relative; margin-bottom: 40px; border: 1px solid #fff;}
+        .row-custom { display: flex; flex-wrap: wrap; gap: 50px; }
+        .col-image { flex: 0 0 350px; margin-top: -120px; text-align: center; }
+        .book-cover-wrap { position: relative; display: inline-block; animation: floatSlow 6s ease-in-out infinite; }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .book-cover-img { width: 100%; max-width: 320px; border-radius: 4px 16px 16px 4px; box-shadow: 20px 30px 50px rgba(0,0,0,0.4); border-left: 5px solid var(--gold-dark); }
+        .col-info { flex: 1; min-width: 300px; display: flex; flex-direction: column; justify-content: center; }
+
+        .author-box { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .author-avatar { width: 55px; height: 55px; border-radius: 50%; background: var(--emerald-dark); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 24px; border: 2px solid var(--gold); box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+        .author-info { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;}
+        .author-info strong { color: var(--emerald-dark); font-weight: 900; font-size: 18px; display: block; margin-top: 3px; font-family: 'Playfair Display', serif; text-transform: none; letter-spacing: 0;}
+
+        .separator { width: 60px; height: 3px; background: var(--gold); margin: 25px 0; border-radius: 5px; }
+        .book-desc { font-size: 16px; line-height: 1.9; color: #4b5563; margin-bottom: 40px; text-align: justify; }
+
+        .rating-summary { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .rating-score { font-family: 'Playfair Display', serif; font-size: 45px; font-weight: 900; color: var(--gold-dark); line-height: 1;}
+        .rating-stars { color: var(--gold); font-size: 22px; }
+
+        .action-area { background: #fff; border: 1px solid var(--border-light); border-radius: 20px; padding: 35px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.03);}
+        .price-wrap .label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; letter-spacing: 1px; display: block; margin-bottom: 5px;}
+        .price-wrap .price { font-family: 'Playfair Display', serif; font-size: 46px; font-weight: 900; color: var(--emerald-dark); line-height: 1; }
+        .btn-buy { background: var(--emerald-dark); color: var(--gold); border: none; padding: 20px 45px; border-radius: 50px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; transition: 0.4s; box-shadow: 0 10px 25px rgba(10, 26, 18, 0.2);}
+        .btn-buy:hover { background: var(--gold); color: var(--emerald-dark); transform: translateY(-4px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.4);}
+
+        /* PHẦN ĐÁNH GIÁ */
+        .reviews-container { background: #fff; border-radius: 24px; padding: 50px; border: 1px solid var(--border-light); box-shadow: 0 10px 40px rgba(0,0,0,0.02);}
+        .review-title { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: var(--emerald-dark); margin-bottom: 30px; display: flex; align-items: center; gap: 12px;}
+
+        .review-card { padding: 30px; border-radius: 16px; border: 1px solid var(--border-light); background: var(--paper); margin-bottom: 20px; transition: 0.3s;}
+        .review-card:hover { border-color: var(--gold-light); background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.03);}
+        .review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .r-user { font-weight: 800; font-size: 16px; color: var(--ink); display: flex; align-items: center; gap: 8px;}
+        .verified-badge { background: var(--emerald-dark); color: var(--gold); font-size: 10px; padding: 4px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;}
+        .r-date { font-size: 12px; color: var(--text-muted); font-weight: 600;}
+        .r-stars { color: var(--gold); font-size: 14px; margin-bottom: 10px; }
+        .r-comment { font-size: 15px; color: #4b5563; line-height: 1.8; margin: 0; }
+
+        .review-form-box { background: var(--paper); padding: 40px; border-radius: 20px; border: 2px dashed var(--gold-light); margin-bottom: 40px; transition: 0.3s;}
+        .review-form-box:focus-within { border-color: var(--gold); background: #fff; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1);}
+        .star-select { padding: 15px; border-radius: 12px; border: 1px solid var(--border-light); margin-bottom: 20px; outline: none; width: 100%; font-weight: 600; color: var(--ink);}
+        .comment-box { width: 100%; border-radius: 12px; border: 1px solid var(--border-light); padding: 20px; min-height: 140px; outline: none; margin-bottom: 20px; font-family: inherit; font-size: 15px; transition: 0.3s;}
+        .comment-box:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.1);}
+        .btn-submit-review { background: var(--emerald-dark); color: var(--gold); border: none; padding: 15px 35px; border-radius: 50px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;}
+        .btn-submit-review:hover { background: var(--gold); color: var(--emerald-dark); transform: translateY(-2px);}
+
+        .locked-review { text-align: center; padding: 50px 20px; background: rgba(0,0,0,0.02); border-radius: 20px; color: var(--text-muted); font-size: 15px; border: 1px solid #EBE6E0;}
+
+        @media (max-width: 991px) {
+            .book-detail-card { padding: 40px 20px; }
+            .col-image { margin-top: -100px; flex: 100%; }
+            .action-area { flex-direction: column; text-align: center;}
+            .btn-buy { width: 100%;}
+            .reviews-container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="/books" class="logo">Bear<span>book</span></a>
+    <div class="nav-actions">
+        <a href="/books" class="back-link"><i class="bi bi-arrow-left"></i> Rời Tàng Thư</a>
+        <button class="cart-pill" onclick="window.location.href='/cart'">
+            <i class="bi bi-bag-check-fill fs-5"></i>
+            <span id="cartCount" th:text="${totalCartItems != null ? totalCartItems : 0}">0</span>
+        </button>
+    </div>
+</nav>
+
+<div class="hero-space">
+    <div class="hero-text">
+        <span class="cat-label" th:text="${book.category}">Danh Mục Sách</span>
+        <h1 class="serif" th:text="${book.title}">Tên Tác Phẩm</h1>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="book-detail-card">
+        <div class="row-custom">
+            <div class="col-image">
+                <div class="book-cover-wrap">
+                    <img th:src="${book.imageUrl != null and !book.imageUrl.isEmpty() ? book.imageUrl : 'https://placehold.co/400x600/0A1A12/D4AF37?text=Bearbook'}"
+                         class="book-cover-img" alt="Bìa sách">
+                </div>
+            </div>
+
+            <div class="col-info">
+                <div class="author-box">
+                    <div class="author-avatar" th:text="${book.author != null ? book.author.substring(0,1).toUpperCase() : 'B'}">B</div>
+                    <div class="author-info">Chấp bút bởi <strong th:text="${book.author}">Tác Giả</strong></div>
+                </div>
+
+                <div class="rating-summary" th:if="${#lists.size(reviews) > 0}">
+                    <div class="rating-score" th:text="${#numbers.formatDecimal(avgRating, 1, 1)}">5.0</div>
+                    <div>
+                        <div class="rating-stars">
+                            <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, 5)}" th:style="${i <= avgRating ? 'color: var(--gold);' : 'color: #e5e7eb;'}"></i>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 600;">Dựa trên <span th:text="${#lists.size(reviews)}"></span> đánh giá từ độc giả</div>
+                    </div>
+                </div>
+                <div class="rating-summary" th:unless="${#lists.size(reviews) > 0}">
+                    <div style="font-size: 13px; color: var(--text-muted); font-style: italic;"><i class="bi bi-stars text-warning me-1"></i> Ấn phẩm chưa có đánh giá. Hãy là người đầu tiên!</div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="book-desc">
+                    Trải nghiệm tinh hoa tri thức trong từng trang giấy. Cuốn sách <b><span th:text="${book.title}"></span></b> được Bearbook tuyển chọn kỹ lưỡng, đảm bảo mang lại giá trị thực tiễn và trải nghiệm văn hóa đọc cao nhất cho độc giả.
+                </div>
+
+                <div class="action-area">
+                    <div class="price-wrap">
+                        <span class="label">Định Giá Ấn Phẩm</span>
+                        <div>
+                            <span class="price" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')}">0</span>
+                            <span style="font-size: 18px; color: var(--gold-dark); font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif;">₫</span>
+                        </div>
+                    </div>
+                    <button class="btn-buy" id="addToCartBtn" th:data-id="${book.id}">THÊM VÀO GIỎ SÁCH <i class="bi bi-bag-plus ms-2"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reviews-container">
+        <h3 class="review-title"><i class="bi bi-chat-right-quote text-warning"></i> Tiếng Vọng Độc Giả</h3>
+
+        <div class="review-form-box" th:if="${canReview}">
+            <h5 class="mb-4" style="font-weight: 800; color: var(--emerald-dark); font-size: 18px;"><i class="bi bi-pencil-square text-warning me-2"></i> Chắp Bút Cảm Nhận Của Bạn</h5>
+            <form th:action="@{/books/review}" method="post">
+                <input type="hidden" name="bookId" th:value="${book.id}">
+                <select name="rating" class="star-select" required>
+                    <option value="5">⭐⭐⭐⭐⭐ Tuyệt tác (5 Sao)</option>
+                    <option value="4">⭐⭐⭐⭐ Rất hay (4 Sao)</option>
+                    <option value="3">⭐⭐⭐ Khá tốt (3 Sao)</option>
+                    <option value="2">⭐⭐ Không như kỳ vọng (2 Sao)</option>
+                    <option value="1">⭐ Cần cải thiện (1 Sao)</option>
+                </select>
+                <textarea name="comment" class="comment-box" placeholder="Hãy chia sẻ những dòng suy nghĩ của bạn về ấn phẩm này (Không bắt buộc)..."></textarea>
+                <button type="submit" class="btn-submit-review">GỬI ĐÁNH GIÁ <i class="bi bi-send ms-2"></i></button>
+            </form>
+        </div>
+
+        <div class="locked-review" th:if="${!canReview}">
+            <i class="bi bi-lock-fill fs-2 mb-3 d-block" style="color: #cbd5e1;"></i>
+            <span style="font-weight: 600; color: var(--emerald-dark);">Đặc Quyền Đánh Giá Bị Khóa</span><br>
+            <span style="font-size: 14px; margin-top: 8px; display: block;">Chỉ những độc giả đã thỉnh và nhận thành công ấn phẩm này mới có thể viết cảm nhận.</span>
+            <div style="margin-top: 15px;" sec:authorize="isAnonymous()">
+                Vui lòng <a href="/login" style="color: var(--gold-dark); font-weight: 800; text-transform: uppercase; text-decoration: none;">Đăng Nhập</a> để kiểm tra lịch sử.
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <div class="review-card" th:each="r : ${reviews}">
+                <div class="review-header">
+                    <div>
+                        <div class="r-user">
+                            <span th:text="${r.user.name}">Khách Hàng</span>
+                            <span class="verified-badge"><i class="bi bi-shield-check"></i> Đã Sở Hữu</span>
+                        </div>
+                        <div class="r-stars mt-1">
+                            <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, 5)}" th:style="${i <= r.rating ? 'color: var(--gold);' : 'color: #e5e7eb;'}"></i>
+                        </div>
+                    </div>
+                    <div class="r-date" th:text="${#dates.format(r.createdAt, 'dd/MM/yyyy')}">01/01/2026</div>
+                </div>
+
+                <p class="r-comment" th:if="${r.comment != null and !r.comment.isEmpty()}" th:text="${r.comment}">Nội dung bình luận ở đây...</p>
+            </div>
+
+            <div th:if="${#lists.isEmpty(reviews)}" style="text-align: center; color: #9ca3af; padding: 40px 0;">
+                <i class="bi bi-feather fs-1 mb-3 d-block" style="color: var(--border-light);"></i>
+                <span style="font-weight: 600;">Cuốn sách này đang chờ đợi những dòng cảm nhận đầu tiên từ bạn.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const btn = document.getElementById('addToCartBtn');
+    btn.addEventListener('click', function () {
+        const bookId = this.getAttribute('data-id');
+        const origText = this.innerHTML;
+        this.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang chuẩn bị...';
+        this.style.pointerEvents = 'none';
+        this.style.opacity = '0.8';
+
+        fetch(`/cart/add/${bookId}`, { method: 'POST' })
+            .then(response => {
+                if (response.redirected && response.url.includes('/login')) {
+                    window.location.href = '/login';
+                    return Promise.reject('Chưa đăng nhập');
+                }
+                if(response.ok) return response.text();
+                throw new Error('Lỗi thêm giỏ hàng');
+            })
+            .then(total => {
+                document.getElementById('cartCount').textContent = total;
+                btn.innerHTML = '<i class="bi bi-check2-circle fs-5 me-2"></i> ĐÃ LƯU VÀO GIỎ';
+                btn.style.background = '#10B981'; // Màu xanh lá báo thành công
+                btn.style.color = 'white';
+                btn.style.opacity = '1';
+
+                setTimeout(() => {
+                    btn.innerHTML = origText;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                    btn.style.pointerEvents = 'auto';
+                }, 2000);
+            })
+            .catch(err => {
+                if(err !== 'Chưa đăng nhập') {
+                    console.log(err);
+                    btn.innerHTML = origText;
+                    btn.style.pointerEvents = 'auto';
+                    btn.style.opacity = '1';
+                }
+            });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #F4F4F5; padding: 20px; color: #1A1A1A;">
+
+<div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+
+    <div style="background-color: #0A1A12; padding: 30px; text-align: center;">
+        <h1 style="color: #D4AF37; margin: 0; font-size: 28px;">Bearbook Luxury</h1>
+        <p style="color: #ffffff; margin: 10px 0 0 0; font-size: 14px;">Xác nhận đơn đặt hàng thành công</p>
+    </div>
+
+    <div style="padding: 30px;">
+        <p style="font-size: 16px;">Kính chào <strong><span th:text="${user.name}">Khách hàng</span></strong>,</p>
+        <p style="font-size: 15px; color: #555; line-height: 1.6;">
+            Cảm ơn bạn đã lựa chọn mua sắm tại Tàng Thư Các Bearbook. Đơn hàng của bạn đã được ghi nhận và đang trong quá trình đóng gói.
+        </p>
+
+        <div style="background-color: #F8F9FA; border-left: 4px solid #D4AF37; padding: 15px; margin: 25px 0;">
+            <p style="margin: 0 0 10px 0;"><strong>Mã đơn hàng:</strong> #<span th:text="${invoice.id}">000</span></p>
+            <p style="margin: 0 0 10px 0;"><strong>Thời gian đặt:</strong> <span th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}">01/01/2026</span></p>
+            <p style="margin: 0;"><strong>Trạng thái:</strong> Đang xử lý</p>
+        </div>
+
+        <h3 style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 30px;">Chi tiết ấn phẩm</h3>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+            <thead>
+            <tr>
+                <th style="text-align: left; padding: 10px; border-bottom: 2px solid #ddd;">Tên sách</th>
+                <th style="text-align: center; padding: 10px; border-bottom: 2px solid #ddd;">SL</th>
+                <th style="text-align: right; padding: 10px; border-bottom: 2px solid #ddd;">Thành tiền</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${invoice.itemInvoices}">
+                <td style="padding: 15px 10px; border-bottom: 1px solid #eee;" th:text="${item.book.title}">Tên sách</td>
+                <td style="text-align: center; padding: 15px 10px; border-bottom: 1px solid #eee;" th:text="${item.quantity}">1</td>
+                <td style="text-align: right; padding: 15px 10px; border-bottom: 1px solid #eee; font-weight: bold;" th:text="${#numbers.formatDecimal(item.book.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div style="text-align: right; font-size: 16px;">
+            <p th:if="${invoice.discountAmount != null and invoice.discountAmount > 0}">Mã ưu đãi: <span style="color: #16A34A;">- <span th:text="${#numbers.formatDecimal(invoice.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span></span></p>
+            <p style="font-size: 20px; color: #AA8C2C; font-weight: bold;">Tổng thanh toán: <span th:text="${#numbers.formatDecimal(invoice.total, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span></p>
+        </div>
+    </div>
+
+    <div style="background-color: #F8F9FA; padding: 20px; text-align: center; color: #777; font-size: 12px; border-top: 1px solid #eee;">
+        <p style="margin: 0;">Nếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ admin@bearbook.vn</p>
+        <p style="margin: 5px 0 0 0;">&copy; 2026 Bearbook. Nguyễn Hồng Yến Vy.</p>
+    </div>
+</div>
+</body>
+</html>
